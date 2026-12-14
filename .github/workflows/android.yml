@@ -42,17 +42,14 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           cat \
-            source/part0.b64 \
-            source/part1.b64 \
-            source/part2a.b64 \
-            source/part2b.b64 \
-            source/part3a.b64 \
-            source/part3b.b64 \
-            source/part3c.b64 \
-            source/part3d.b64 \
-            source/part3e.b64 \
-            source/part3f.b64 \
-            source/part3g.b64 \
+            source/zip00.b64 \
+            source/zip01.b64 \
+            source/zip02.b64 \
+            source/zip03.b64 \
+            source/zip04.b64 \
+            source/zip05.b64 \
+            source/zip06.b64 \
+            source/zip07.b64 \
             > /tmp/htct290-source.b64
 
           test "$(wc -c < /tmp/htct290-source.b64 | tr -d ' ')" = "22596"
