@@ -254,12 +254,16 @@ replace_once(main_file,
         }
     }''',
 '''    private void loadValues() {
-        selectedPreset = prefs.getInt(KEY_PRESET, 0);
+        boolean legacySettings = !prefs.contains(KEY_PRESET);
+        selectedPreset = legacySettings ? -1 : prefs.getInt(KEY_PRESET, 0);
         if (selectedPreset >= Presets.ALL.length) selectedPreset = 0;
         headroom = prefs.getFloat(KEY_HEADROOM, Presets.ALL[0].headroom);
-        if (headroom < 0f || headroom > 3f) headroom = 1.0f;
+        if (legacySettings || headroom < 0f || headroom > 3f) headroom = 1.0f;
         for (int i = 0; i < gains.length; i++) {
             gains[i] = prefs.getFloat(bandKey(i), Presets.ALL[0].gains[i]);
+        }
+        if (legacySettings) {
+            prefs.edit().putInt(KEY_PRESET, -1).putFloat(KEY_HEADROOM, headroom).apply();
         }
     }''', "load values")
 
@@ -268,6 +272,10 @@ replace_once(main_file,
 '''        SharedPreferences.Editor editor = prefs.edit()
                 .putInt(KEY_PRESET, selectedPreset)
                 .putFloat(KEY_HEADROOM, headroom);''', "save selected preset")
+
+replace_once(main_file,
+'''        reset.setOnClickListener(v -> selectPreset(0));''',
+'''        reset.setOnClickListener(v -> selectPreset(Presets.REFERENCE_INDEX));''', "reset to true reference")
 
 replace_once(main_file,
 '''        page.addView(presetScroll);
