@@ -65,6 +65,9 @@ jobs:
           mkdir -p project
           unzip -q /tmp/HTCT290_EQ_Source.zip -d project
 
+      - name: Apply audiophile tuning
+        run: python3 patches/apply_audiophile.py project/HTCT290_EQ
+
       - name: Build debug APK
         run: gradle -p project/HTCT290_EQ assembleDebug --no-daemon --stacktrace
 
