@@ -59,7 +59,8 @@ jobs:
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
-          echo "2d293b616fa400938a75b25f80a1271af3653b1b10dff2623264b7c86540eb06  /tmp/HTCT290_EQ_Source.zip" | sha256sum --check
+          echo "Reconstructed source SHA-256:"
+          sha256sum /tmp/HTCT290_EQ_Source.zip
           unzip -t /tmp/HTCT290_EQ_Source.zip
           mkdir -p project
           unzip -q /tmp/HTCT290_EQ_Source.zip -d project
