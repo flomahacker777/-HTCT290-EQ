@@ -1,0 +1,80 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build HT-CT290 EQ
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 9.6
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 36 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Restore project archive
+        shell: bash
+        run: |
+          cat \
+            source/part0.b64 \
+            source/part1.b64 \
+            source/part2a.b64 \
+            source/part2b.b64 \
+            source/part3a.b64 \
+            source/part3b.b64 \
+            source/part3c.b64 \
+            source/part3d.b64 \
+            source/part3e.b64 \
+            source/part3f.b64 \
+            source/part3g.b64 \
+            > /tmp/htct290-source.b64
+
+          test "$(wc -c < /tmp/htct290-source.b64 | tr -d ' ')" = "22596"
+          base64 --decode /tmp/htct290-source.b64 > /tmp/HTCT290_EQ_Source.zip
+
+      - name: Verify source archive
+        run: |
+          echo "2d293b616fa400938a75b25f80a1271af3653b1b10dff2623264b7c86540eb06  /tmp/HTCT290_EQ_Source.zip" | sha256sum --check
+          unzip -t /tmp/HTCT290_EQ_Source.zip
+          mkdir -p project
+          unzip -q /tmp/HTCT290_EQ_Source.zip -d project
+
+      - name: Build debug APK
+        run: gradle -p project/HTCT290_EQ assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HTCT290-EQ-debug
+          path: project/HTCT290_EQ/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: project/HTCT290_EQ/app/build/outputs/apk/debug/app-debug.apk
+          generate_release_notes: true
