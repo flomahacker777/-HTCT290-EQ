@@ -12,18 +12,20 @@ Android audio equalizer with presets tuned as starting points for the Sony HT-CT
 - Energy
 - Manual 10-band EQ with 0.5 dB steps and configurable headroom
 
+## Download
+
+The first successful Android debug build is available from [GitHub Actions](https://github.com/flomahacker777/-HTCT290-EQ/actions/runs/49276782206).
+
+Open **Artifacts** and download `HTCT290-EQ-debug`. The ZIP contains `app-debug.apk`. Artifacts are retained for 30 days.
+
 ## Build
 
-GitHub Actions builds a debug APK on every push to `main`.
-
-Open **Actions → Android APK → latest successful run → Artifacts** and download `HTCT290-EQ-debug`.
-
-Push a tag such as `v1.0.0` to publish the same debug-signed APK as a GitHub Release.
+Every push to `main` triggers GitHub Actions. The workflow installs Android SDK 36, verifies and restores the source archive, builds the APK with JDK 17 and Gradle 9.6, and uploads the result.
 
 ## Android audio limitation
 
 The app requests Android's global output audio effect using audio session 0. Android deprecates this route, and device firmware/audio HAL may deny control or not apply it to all apps. On Xiaomi HyperOS, compatibility must be verified on the actual device. The app reports failures rather than pretending the effect is active.
 
-## Project
+## Project sources
 
-The original Android Studio project is stored in `HTCT290_EQ_Source.zip` and extracted in the GitHub Actions build before compilation.
+The original Android Studio project archive is stored as base64 blocks in `source/zip*.b64` and restored by the workflow before compilation.
