@@ -255,7 +255,10 @@ replace_once(main_file,
     }''',
 '''    private void loadValues() {
         boolean legacySettings = !prefs.contains(KEY_PRESET);
-        selectedPreset = legacySettings ? -1 : prefs.getInt(KEY_PRESET, 0);
+        boolean hasStoredBandValues = prefs.contains(bandKey(0));
+        selectedPreset = legacySettings
+                ? (hasStoredBandValues ? -1 : 0)
+                : prefs.getInt(KEY_PRESET, 0);
         if (selectedPreset >= Presets.ALL.length) selectedPreset = 0;
         headroom = prefs.getFloat(KEY_HEADROOM, Presets.ALL[0].headroom);
         if (legacySettings || headroom < 0f || headroom > 3f) headroom = 1.0f;
@@ -263,7 +266,7 @@ replace_once(main_file,
             gains[i] = prefs.getFloat(bandKey(i), Presets.ALL[0].gains[i]);
         }
         if (legacySettings) {
-            prefs.edit().putInt(KEY_PRESET, -1).putFloat(KEY_HEADROOM, headroom).apply();
+            prefs.edit().putInt(KEY_PRESET, selectedPreset).putFloat(KEY_HEADROOM, headroom).apply();
         }
     }''', "load values")
 
