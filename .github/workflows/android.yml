@@ -28,14 +28,18 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android 36 SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Restore project archive
         shell: bash
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           cat \
             source/part0.b64 \
@@ -55,6 +59,8 @@ jobs:
           base64 --decode /tmp/htct290-source.b64 > /tmp/HTCT290_EQ_Source.zip
 
       - name: Verify source archive
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           echo "2d293b616fa400938a75b25f80a1271af3653b1b10dff2623264b7c86540eb06  /tmp/HTCT290_EQ_Source.zip" | sha256sum --check
           unzip -t /tmp/HTCT290_EQ_Source.zip
